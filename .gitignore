@@ -1,0 +1,6 @@
+.DS_Store
+.firebase/
+.firebaserc
+node_modules/
+*.log
+audio/*.mp3

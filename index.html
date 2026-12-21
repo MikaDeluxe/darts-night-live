@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARTS NIGHT LIVE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070C">
+<link rel="icon" type="image/png" href="assets/icons/favicon-64.png?v=2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Darts Night">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Anton&family=Oswald:wght@500;600;700&family=Chakra+Petch:ital,wght@1,700&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/broadcast.css">
+</head>
+<body>
+<div class="arena" aria-hidden="true"><i class="arena-img"></i><i class="arena-scrim"></i><i class="arena-side"></i><i class="arena-glow"></i><i class="arena-scan"></i></div>
+<div id="app">
+  <header class="topbar">
+    <img class="logo-img" src="assets/logo-v2.webp" alt="DARTS NIGHT LIVE">
+    <div class="chip" id="mode-badge">KEIN MATCH</div>
+    <button class="ble" id="ble" title="Board verbinden / neu verbinden"><i></i><span>Board verbinden</span></button>
+    <button class="ble" id="cloud" title="Cloud-Sync (Firebase)"><i></i><span>Cloud aus</span></button>
+    <div class="alert-slot">
+      <button class="alert-banner" id="board-warn" title="Board nicht verbunden – Würfe werden nicht erkannt. Klicken zum Verbinden (Karella SDB-BT)."><span class="tape"></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="al-txt"><b>BOARD OFFLINE</b><small>Würfe werden nicht erkannt · Karella-Scheibe (SDB-BT)</small></span><span class="go">VERBINDEN</span></button>
+      <button class="alert-banner sound" id="sound-warn"><span class="tape"></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span class="al-txt"><b>SOUND GESPERRT</b><small>Einmal klicken – dann laufen Effekte und Caller-Stimme</small></span><span class="go">AKTIVIEREN</span></button>
+    </div>
+    <nav class="nav" aria-label="Ansicht">
+      <button class="tab" data-view="lobby">LOBBY</button>
+      <button class="tab" data-view="live">LIVE</button>
+      <button class="tab" data-view="stats">MATCH-STATS</button>
+      <button class="tab" data-view="dash">DASHBOARD</button>
+      <button class="tab" data-view="train">TRAINING</button>
+      <button class="tab new" id="tab-new" data-view="setup">NEUES MATCH</button>
+      <button class="tab abort" id="tab-abort" data-view="abort" hidden title="Match abbrechen und zurück in die Lobby">✕ ABBRECHEN</button>
+    </nav>
+    <div class="controls">
+      <button class="ctl undo" id="btn-undo" title="Letzte Eingabe zurück (Backspace)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>UNDO<span class="kbd">⌫</span></button>
+      <button class="ctl" id="btn-miss" title="Fehlwurf eintragen (M) – falls die Scheibe ein Signal verschluckt">MISS</button>
+      <button class="ctl" id="btn-next" title="Change / nächster Spieler (Leertaste)">NEXT<span class="kbd">SPACE</span></button>
+      <button class="ctl icon" id="btn-sound" title="Soundeffekte" aria-label="Soundeffekte"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+      <button class="ctl icon" id="btn-caller" title="Caller-Stimme" aria-label="Caller-Stimme"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+      <button class="ctl icon" id="btn-sim" title="Simulator (S)" aria-label="Simulator"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <section class="view" id="view-lobby"></section>
+  <section class="view" id="view-train"></section>
+  <section class="view" id="view-setup"></section>
+
+  <section class="view" id="view-live">
+    <div class="change-banner" id="change-banner"><span class="cb-arrows">›››</span><span class="cb-text"></span><span class="cb-arrows">‹‹‹</span></div>
+    <div class="change-call" id="change-call" aria-live="polite"><div class="cc-kick"></div><div class="cc-title"><span class="cc-arr">›››</span><b>CHANGE PLAYER</b><span class="cc-arr">‹‹‹</span></div><div class="cc-sub"></div></div>
+    <div class="stage" id="stage"></div>
+    <div class="deck">
+      <div class="card mod mod-l">
+        <h3><span class="deck-tabs" id="deck-tabs"><button data-k="stats" class="on">LIVE-STATS</button><button data-k="visits">AUFNAHMEN</button></span> <span id="leg-info"></span></h3>
+        <div class="deck-scroll"><div class="tele" id="cmp"></div></div>
+      </div>
+      <div class="card mod mod-c">
+        <div class="heat-wrap"><div class="boardbox" id="heat-board"></div>
+          <div class="heat-side"><span class="lbl">HEATMAP</span><div class="seg vseg" id="heat-filter"></div>
+            <div class="heat-legend"><small>SELTEN</small><span></span><small>OFT</small></div><div class="heat-count" id="heat-count"></div></div></div>
+      </div>
+      <div class="card mod mod-r">
+        <h3><span class="lbl">WURF-FEED &amp; TRASH-TALK</span> <span class="onair">● ON AIR</span></h3>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-stats"></section>
+  <section class="view" id="view-dash"></section>
+</div>
+
+<aside class="drawer" id="sim">
+  <h3 style="margin:0">BOARD-SIMULATOR</h3>
+  <div class="hint">Klick aufs Segment = Wurf. Funktioniert genau wie das echte Board – zum Testen ohne Scheibe.</div>
+  <div id="sim-board"></div>
+  <div class="row"><button id="sim-miss">MISS</button><button id="sim-change">CHANGE</button><button id="sim-undo">UNDO</button></div>
+  <div class="hint">Tasten: <b>Leertaste</b> Change · <b>Backspace</b> Undo · <b>M</b> Miss · <b>S</b> Simulator · <b>F</b> Vollbild</div>
+  <div class="hint">Letztes Board-Signal:</div>
+  <div class="raw" id="raw">–</div>
+</aside>
+
+<div id="fx-layer"></div>
+<canvas id="confetti"></canvas>
+<script type="module" src="js/app.js"></script>
+<script>
+  // Installierbare App: Service Worker nur auf https bzw. localhost
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service Worker', e)));
+  }
+</script>
+</body>
+</html>
