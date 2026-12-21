@@ -4,6 +4,8 @@
 
 ![Live-Ansicht mit 180-Einblendung](docs/screenshots/live180.jpg)
 
+**Direkt im Browser starten:** <https://mikadeluxe.github.io/darts-night-live/>
+
 *English summary below.*
 
 ## Worum es geht
@@ -51,7 +53,7 @@ DARTS NIGHT LIVE ist ein privates Hobbyprojekt und nicht von Karella oder vom He
 
 ## Loslegen
 
-1. Öffne die App im Browser (Link folgt) oder hoste sie selbst, siehe unten.
+1. Öffne die App in Chrome oder Edge: **<https://mikadeluxe.github.io/darts-night-live/>**. Du kannst sie auch selbst hosten, siehe unten.
 2. Beim ersten Start legt ihr eure beiden Profile an: Vorname, Spitzname und Farbe. Fotos ladet ihr später im Match-Setup hoch.
 3. Schalte die Scheibe ein und klicke oben auf **Board verbinden**.
 4. **Neues Match**, Modus wählen, **Game on**.
@@ -117,6 +119,6 @@ DARTS NIGHT LIVE turns darts night into a TV broadcast. It is a free, open-sourc
 - full-screen 1920×1080 scoring with a caller, overlays and live commentary
 - match stats, a dashboard and training drills
 
-It runs in Chrome or Edge using Web Bluetooth (not on iOS), works offline, and stores data locally without an account. Optional multi-device sync uses your own free Firebase project (see the steps above and [`firestore.rules`](firestore.rules)). The UI is currently German.
+Try it at <https://mikadeluxe.github.io/darts-night-live/>. It runs in Chrome or Edge using Web Bluetooth (not on iOS), works offline, and stores data locally without an account. Optional multi-device sync uses your own free Firebase project (see the steps above and [`firestore.rules`](firestore.rules)). The UI is currently German.
 
 Next up: an English UI, remote duels and tournaments, and 3–4 player matches. Not affiliated with Karella or the makers of SDBplay. MIT licensed.
