@@ -100,7 +100,8 @@ So sind die Daten geschützt: Alles liegt unter `darts/<Raum>`. Der Raum ist ein
 
 - Ohne Cloud verlassen eure Daten den Browser nicht.
 - Mit Cloud liegen sie in **eurem eigenen** Firebase-Projekt. Die App hat keinen eigenen Server, und der Entwickler sieht nichts.
-- Schriften lädt die App von Google Fonts. Die Firebase-Bibliothek kommt von `gstatic.com`, aber nur, wenn ihr Cloud-Sync nutzt.
+- Die App lädt nichts von fremden Servern: Schriften und Bilder liegen mit im Projekt ([Schriftlizenzen](assets/fonts/OFL.md)). Nur wenn ihr Cloud-Sync einschaltet, kommt die Firebase-Bibliothek von Google (`gstatic.com`).
+- Kein Tracking, keine Analyse, keine Cookies.
 
 ## Hinweis zu Scheibe und Marken
 
