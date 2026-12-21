@@ -17,7 +17,7 @@ export const isDecider = (match, st) => match.players.length === 2 && match.mode
 export function newMatch({ players, start = 501, out = 'double', legsToWin = 3, format = 'first', legs = null, starter = 0 }) {
   const L = legs ?? legsToWin;
   return {
-    id: 'm' + Date.now().toString(36),
+    id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), // Zufallsteil: mehrere Matches in derselben Millisekunde (Demo) bleiben getrennt
     startedAt: new Date().toISOString(),
     endedAt: null,
     mode: { start, out, format, legs: L, legsToWin: legsNeeded(format, L) },

@@ -1,21 +1,45 @@
 # DARTS NIGHT LIVE
 
-Darts-Abende wie im Fernsehen: Diese Web-App zählt Würfe von einer elektronischen Dartscheibe **Karella CB-Smart** per Bluetooth mit und zeigt sie als TV-Grafik. Dazu gibt es einen Caller, einen Kommentar-Feed und Statistiken für jedes Match.
+**Darts-Abende wie im Fernsehen, mit der Karella CB-Smart.** Die Scheibe meldet jeden Wurf per Bluetooth, und DARTS NIGHT LIVE macht daraus eine TV-Übertragung auf dem großen Bildschirm: Live-Score, Caller-Stimme, Einblendungen, Kommentar und Statistiken.
+
+![Live-Ansicht mit 180-Einblendung](docs/screenshots/live180.jpg)
 
 *English summary below.*
+
+## Worum es geht
+
+Die Karella CB-Smart ist eine gute elektronische Dartscheibe mit Bluetooth. Gespielt wird mit ihr normalerweise über die Hersteller-App SDBplay 2 auf dem Handy. Wir wollten mehr: das Match groß auf dem Fernseher, einen Caller wie bei der WM, Sprüche nach jeder Aufnahme und am Ende Statistiken, die wirklich etwas erzählen. Daraus ist DARTS NIGHT LIVE entstanden, als **Alternative zur Hersteller-App**.
+
+- **Für den Fernseher gebaut:** volles Bild in 1920×1080, gut lesbar vom Sofa und von der Oche.
+- **Ohne Konto, ohne Werbung, ohne Abo:** Die App läuft im Browser, die Daten bleiben bei euch.
+- **Offen:** Der Code ist frei (MIT-Lizenz), jeder kann mitbauen.
+
+DARTS NIGHT LIVE ist ein privates Hobbyprojekt und nicht von Karella oder vom Hersteller der SDBplay-App (mehr dazu unten).
+
+## So sieht es aus
+
+| Live-Match | Dashboard |
+|---|---|
+| ![Live-Match mit Score, Checkout-Weg, Heatmap und Kommentar-Feed](docs/screenshots/live.jpg) | ![Dashboard mit Head-to-Head, Profilen, Formkurve und Verlauf](docs/screenshots/dash.jpg) |
+| **Match-Stats** | **Lobby** |
+| ![Match-Statistik mit Average-Verlauf und Punkten je Aufnahme](docs/screenshots/stats.jpg) | ![Lobby mit beiden Spielerprofilen](docs/screenshots/lobby.jpg) |
+| **Match-Setup** | |
+| ![Match-Setup mit Spielern, Modus und Sprecherstimme](docs/screenshots/setup.jpg) | |
+
+*Alle Bilder zeigen erfundene Beispielspieler und Demo-Matches.*
 
 ## Funktionen
 
 - **Live-Scoring über Bluetooth:** Die Würfe kommen direkt von der Karella CB-Smart. Ohne Scheibe gibt es einen Simulator und manuelle Eingabe.
-- **TV-Ansicht in 1920×1080:** Spieler 1 steht links, Spieler 2 rechts. Es gibt Checkout-Wege, Einblendungen bei 180, High Finish, Shanghai und Bust, außerdem Walk-on und Siegerehrung.
-- **Caller und Kommentar:** Ansagen über die Systemstimme, auf Wunsch mit eigenen MP3s (siehe [`audio/CLIPS.md`](audio/CLIPS.md)), dazu ein laufender Kommentar-Feed.
+- **TV-Grafik:** Spieler 1 links, Spieler 2 rechts, Checkout-Wege, Einblendungen bei 180, High Finish, Shanghai und Bust, Walk-on und Siegerehrung.
+- **Caller und Kommentar:** Ansagen über die Systemstimme, auf Wunsch mit eigenen MP3s (siehe [`audio/CLIPS.md`](audio/CLIPS.md)), dazu ein laufender Kommentar-Feed mit Sprüchen.
 - **Spielmodi:** 301, 501 und 701, Double-, Single- oder Master-Out, First to oder Best of.
 - **Statistiken:**
   - Average pro Leg, Match und gesamt
   - First 9, Checkout-Quote, Scoring-Verteilung
   - Heatmap pro Spieltag, Wurfanalyse, Formverlauf
-- **Training:** Übungen wie Around the Clock, mit Bestwerten pro Spieler.
-- **Läuft im Browser:** Installierbar als App und offline nutzbar. Die Daten liegen lokal im Browser.
+- **Training:** Around the Clock, Checkout- und Scoring-Übungen, mit Bestwerten pro Spieler.
+- **Installierbar und offline nutzbar:** Die Daten liegen lokal im Browser.
 - **Cloud-Sync (optional):** Mit einem eigenen Firebase-Projekt seht ihr dieselben Daten auf mehreren Geräten, zum Beispiel Laptop an der Scheibe und Fernseher als Zuschauer.
 
 ## Was du brauchst
@@ -32,7 +56,15 @@ Darts-Abende wie im Fernsehen: Diese Web-App zählt Würfe von einer elektronisc
 3. Schalte die Scheibe ein und klicke oben auf **Board verbinden**.
 4. **Neues Match**, Modus wählen, **Game on**.
 
-Einen Gast könnt ihr jederzeit im Match-Setup dazunehmen. Mit **Demo-Matches** im Setup könnt ihr das Dashboard mit Beispieldaten ansehen und die Daten danach wieder löschen.
+Einen Gast könnt ihr jederzeit im Match-Setup dazunehmen. Mit **Demo-Matches** im Setup seht ihr das Dashboard mit Beispieldaten und könnt sie danach wieder löschen.
+
+## Geplant
+
+1. **Englische Oberfläche:** die App auf Englisch, Sprache umschaltbar.
+2. **Fernduelle und Fernturniere:** gegen Freunde an ihrer eigenen Scheibe spielen, live über das Internet, auch als kleines Turnier.
+3. **Mehr als 2 Spieler:** Matches mit 3 oder 4 Spielern im TV-Layout.
+
+Ideen und Fehler gern als [Issue](../../issues) melden.
 
 ## Selbst hosten
 
@@ -68,16 +100,9 @@ So sind die Daten geschützt: Alles liegt unter `darts/<Raum>`. Der Raum ist ein
 - Mit Cloud liegen sie in **eurem eigenen** Firebase-Projekt. Die App hat keinen eigenen Server, und der Entwickler sieht nichts.
 - Schriften lädt die App von Google Fonts. Die Firebase-Bibliothek kommt von `gstatic.com`, aber nur, wenn ihr Cloud-Sync nutzt.
 
-## Geplant
+## Hinweis zu Scheibe und Marken
 
-- **Fernduelle:** gegen jemanden an einer anderen Scheibe spielen, live über die Cloud.
-- **Mehr Spieler:** Matches mit 3 oder 4 Spielern im TV-Layout, Solo-Training im großen Bild.
-
-Ideen und Fehler gern als [Issue](../../issues) melden.
-
-## Hinweis zur Scheibe
-
-DARTS NIGHT LIVE ist ein privates Hobbyprojekt. Es ist **nicht** von Karella und steht in keiner Verbindung zu Karella. Die Bluetooth-Anbindung beruht auf eigenen Beobachtungen der Signale der Scheibe. „Karella“ ist eine Marke ihres Inhabers.
+DARTS NIGHT LIVE ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu Karella oder zum Anbieter der App SDBplay 2 und wird von beiden weder unterstützt noch geprüft. Die Bluetooth-Anbindung beruht auf eigenen Beobachtungen der Signale der Scheibe. „Karella“, „CB-Smart“ und „SDBplay“ sind Marken ihrer jeweiligen Inhaber.
 
 ## Lizenz
 
@@ -87,4 +112,11 @@ DARTS NIGHT LIVE ist ein privates Hobbyprojekt. Es ist **nicht** von Karella und
 
 ## English summary
 
-DARTS NIGHT LIVE is a TV-style darts scoring web app for the **Karella CB-Smart** Bluetooth dartboard. It offers live scoring, a caller, overlays, commentary, stats, a dashboard and training drills. It runs in Chrome or Edge (Web Bluetooth; not on iOS), works offline and stores data locally. Optional multi-device sync uses your own free Firebase project (see the steps above and [`firestore.rules`](firestore.rules)). Planned: remote duels and 3–4 player layouts. The UI is in German. Not affiliated with Karella. MIT licensed.
+DARTS NIGHT LIVE turns darts night into a TV broadcast. It is a free, open-source alternative to the SDBplay 2 companion app for the **Karella CB-Smart** Bluetooth dartboard. It offers:
+
+- full-screen 1920×1080 scoring with a caller, overlays and live commentary
+- match stats, a dashboard and training drills
+
+It runs in Chrome or Edge using Web Bluetooth (not on iOS), works offline, and stores data locally without an account. Optional multi-device sync uses your own free Firebase project (see the steps above and [`firestore.rules`](firestore.rules)). The UI is currently German.
+
+Next up: an English UI, remote duels and tournaments, and 3–4 player matches. Not affiliated with Karella or the makers of SDBplay. MIT licensed.
