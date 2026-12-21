@@ -86,7 +86,19 @@ export async function connect(handlers) {
     if (remote) remote.stop();
     // Was lokal schon da ist, kommt mit in den Raum (gleiche IDs werden zusammengeführt)
     const cleanMatch = m => JSON.parse(JSON.stringify(m));
-    for (const p of handlers.localPlayers()) await F.setDoc(F.doc(pc, p.id), p, { merge: true });
+    // Spieler: der neuere Stand gewinnt (updatedAt). Ein frisch verbundenes Gerät mit Standardprofilen
+    // überschreibt so nie die Namen, die auf dem ersten Gerät schon angelegt wurden.
+    let remotePs = new Map();
+    try { const qs = await (F.getDocsFromServer || F.getDocs)(pc); qs.forEach(d => remotePs.set(d.id, d.data())); }
+    catch (e) { remotePs = null; } // Server nicht erreichbar: nichts hochladen, was dort Neueres überschreiben könnte
+    if (remotePs) for (const p of handlers.localPlayers()) {
+      const r = remotePs.get(p.id);
+      if (!r || (p.updatedAt || 0) > (r.updatedAt || 0)) await F.setDoc(F.doc(pc, p.id), p);
+    }
+    if (remotePs && remotePs.size) handlers.onPlayers([...remotePs.values()].filter(r => {
+      const l = handlers.localPlayers().find(p => p.id === r.id);
+      return !l || (r.updatedAt || 0) >= (l.updatedAt || 0);
+    }));
     // Nur hochladen, was in der Cloud fehlt oder lokal wirklich weiter ist – nie einen neueren Cloud-Stand überschreiben
     let remoteMs = new Map();
     try { const qs = await (F.getDocsFromServer || F.getDocs)(mc); qs.forEach(d => remoteMs.set(d.id, d.data())); }

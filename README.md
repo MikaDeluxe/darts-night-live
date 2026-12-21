@@ -92,7 +92,7 @@ Ohne Cloud bleiben alle Daten im Browser des Geräts. Wer mehrere Geräte nutzen
 4. Unter **Firestore → Regeln** den Inhalt von [`firestore.rules`](firestore.rules) einfügen und veröffentlichen.
 5. In den **Projekteinstellungen** eine **Web-App** hinzufügen und den Block `const firebaseConfig = { … }` kopieren.
 6. In DARTS NIGHT LIVE oben auf **Cloud aus** klicken, den Block einfügen und **Verbinden** klicken.
-7. **Weitere Geräte:** Auf dem ersten Gerät noch einmal auf den Cloud-Knopf klicken und den **Verbindungscode** (`DNL1:…`) kopieren. Auf dem neuen Gerät auf **Cloud aus** klicken und den Code einfügen.
+7. **Weitere Geräte:** Auf dem ersten Gerät noch einmal auf den Cloud-Knopf klicken und den **Verbindungscode** (`DNL1:…`) kopieren. Auf dem neuen Gerät beim ersten Start **Schon eingerichtet? Code eingeben** wählen (oder später auf **Cloud aus** klicken) und den Code einfügen. Namen, Fotos und alle Matches kommen dann vom ersten Gerät.
 
 So sind die Daten geschützt: Alles liegt unter `darts/<Raum>`. Der Raum ist eine lange Zufallskennung aus dem Verbindungscode, und wer ihn nicht kennt, findet nichts. Gebt den Verbindungscode deshalb nur an Geräte weiter, die mitspielen oder zuschauen sollen.
 

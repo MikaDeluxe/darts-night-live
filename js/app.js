@@ -7,7 +7,7 @@ import { commentMatchStart, commentLegStart, commentVisit } from './commentary.j
 import { fxSettings, sfx, call, callSeq, announce, setVoice, say, hype, unlockAudio, audioReady, overlay, flash, shake, wasted, police, confetti, fireworks, countTo, trophySVG, clearOverlays, ask } from './fx.js';
 import { renderBoard, mergeCounts } from './board.js';
 import { isFirstRun, getPlayers, savePlayers, getMatches, saveMatch, deleteMatch, readAll, getSettings, saveSettings, setPlayersLocal, setMatchesLocal, fixMatchColors } from './store.js';
-import { cloud, connect as cloudConnect, disconnect as cloudDisconnect, cloudEnabled } from './cloud.js';
+import { cloud, connect as cloudConnect, disconnect as cloudDisconnect, cloudEnabled, hasCloud } from './cloud.js';
 import { welcomeDialog, cloudDialog } from './dialogs.js';
 import { renderSetup, renderStats, renderDash, sheetHTML } from './views.js';
 import { renderLobby, LB } from './lobby.js';
@@ -610,7 +610,7 @@ function renderFeed() {
   const isNew = ul.dataset.k && ul.dataset.k.split(':')[1] === m.id && +ul.dataset.k.split(':')[0] < m.feed.length;
   ul.dataset.k = k;
   const time = ts => ts ? new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-  const clean = t => String(t || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s{2,}/g, ' ').trim(); // keine Emoji im HUD
+  const clean = t => String(t || '').replace(/[<>]/g, '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s{2,}/g, ' ').trim(); // keine Emoji im HUD
   const dl = d => d === 'SB' ? '25' : d === 'DB' ? 'BULL' : d;
   ul.innerHTML = items.map((f, i) => {
     const mod = f.kind === 'mod' || f.p == null || !m.players[f.p];
@@ -691,7 +691,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('resize', () => { if (S.view !== 'live') render(); });
 
-export function updatePlayers(list) { S.players = list; savePlayers(list); }
+export function updatePlayers(list) { S.players = savePlayers(list); }
 
 // ---------------- Cloud-Sync (Firebase) ----------------
 function cloudStatus(c) {
@@ -756,7 +756,20 @@ if (running) {
   toast('Laufendes Match fortgesetzt');
 } else show('lobby');
 if (cloudEnabled()) cloudConnect(cloudHandlers);
-if (isFirstRun()) welcomeDialog().then(() => render());
+if (isFirstRun()) firstRun();
+
+// Erster Start: Profile anlegen oder mit einem schon eingerichteten Gerät verbinden
+async function firstRun() {
+  while (true) {
+    const r = await welcomeDialog();
+    if (r !== 'cloud') break;
+    await toggleCloud();
+    if (cloud.status === 'aus' || !hasCloud()) continue; // abgebrochen oder Verbindung entfernt: zurück zum Willkommen
+    if (S.players.some(p => p.regular && p.updatedAt)) break; // Profile kamen aus der Cloud
+    // Neuer, leerer Raum: jetzt die Namen festlegen (werden gleich mit hochgeladen)
+  }
+  render();
+}
 
 // für Tests in der Konsole
 window.DN = { S, input, undo, startMatch, replay, show };

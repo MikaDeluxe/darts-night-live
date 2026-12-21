@@ -2,7 +2,7 @@
 // Eigene Dateien: erst Netz (damit Updates sofort ankommen), ohne Netz aus dem Zwischenspeicher.
 // Schriften liegen lokal (assets/fonts). Firebase-Bibliothek: aus dem Zwischenspeicher (ändert sich nicht).
 // Firestore-Daten laufen nie über diesen Speicher.
-const VERSION = 'dn-oss-2';
+const VERSION = 'dn-oss-3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/fonts.css', './css/style.css', './css/broadcast.css',

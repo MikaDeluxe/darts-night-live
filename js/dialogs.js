@@ -1,12 +1,12 @@
 // Dialoge mit Eingabefeldern: Willkommen (Profile anlegen), Profil bearbeiten, Cloud-Sync einrichten
 import { S, updatePlayers, toast } from './app.js';
-import { cloud, cloudSetup, parseCloudInput, saveCloudSetup, forgetCloudSetup, connectionCode, presetConfig } from './cloud.js';
+import { cloud, cloudSetup, hasCloud, parseCloudInput, saveCloudSetup, forgetCloudSetup, connectionCode, presetConfig } from './cloud.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const PLAYER_COLORS = ['#00F0E4', '#FF2E93', '#FEE440', '#9B5DE5', '#39FF88', '#FF8A00', '#3D8BFF', '#FFFFFF'];
 
 // Grundgerüst: gibt beim Bestätigen das Dialog-Element zurück, beim Abbrechen null
-function formDialog({ kicker, title, body, ok = 'SPEICHERN', cancel = 'ZURÜCK', wide = false, onOpen, validate }) {
+function formDialog({ kicker, title, body, ok = 'SPEICHERN', cancel = 'ZURÜCK', escape = true, wide = false, onOpen, validate }) {
   return new Promise(resolve => {
     const el = document.createElement('div');
     el.className = 'modal ask form-dlg';
@@ -15,7 +15,7 @@ function formDialog({ kicker, title, body, ok = 'SPEICHERN', cancel = 'ZURÜCK',
       <div class="btns">${cancel ? `<button type="button" class="btn" data-r="0">${cancel}</button>` : ''}<button type="submit" class="btn primary">${ok}</button></div></form>`;
     const done = r => { document.removeEventListener('keydown', keys, true); el.classList.add('out'); setTimeout(() => el.remove(), 180); resolve(r); };
     // Tasten nicht ans Spiel weiterreichen (Leertaste/Backspace steuern sonst das Match), Tippen bleibt möglich
-    const keys = e => { e.stopPropagation(); if (e.key === 'Escape' && cancel) { e.preventDefault(); done(null); } };
+    const keys = e => { e.stopPropagation(); if (e.key === 'Escape' && cancel && escape) { e.preventDefault(); done(null); } };
     el.querySelector('form').onsubmit = e => { e.preventDefault(); if (validate && !validate(el)) return; done(el); };
     el.onclick = e => { if (e.target.closest('[data-r="0"]')) done(null); };
     document.addEventListener('keydown', keys, true);
@@ -52,11 +52,12 @@ const needNames = el => {
 export async function welcomeDialog() {
   const [a, b] = ['p1', 'p2'].map(id => S.players.find(p => p.id === id));
   const el = await formDialog({
-    kicker: 'WILLKOMMEN BEI DARTS NIGHT LIVE', title: 'WER SPIELT?', ok: "LOS GEHT'S", cancel: null, wide: true,
+    kicker: 'WILLKOMMEN BEI DARTS NIGHT LIVE', title: 'WER SPIELT?', ok: "LOS GEHT'S", cancel: hasCloud() ? null : 'SCHON EINGERICHTET? CODE EINGEBEN', escape: false, wide: true,
     body: `<p class="dlg-note">Legt eure beiden Profile an. Spieler 1 steht immer links, Spieler 2 rechts. Fotos ladet ihr später im Match-Setup hoch, Gäste kommen dort dazu.</p>
       <div class="pf-grid">${playerFields(a, 0)}${playerFields(b, 1)}</div>`,
     onOpen: liveColor, validate: needNames,
   });
+  if (!el) return 'cloud'; // zweites Gerät: Verbindungscode statt neuer Profile
   const na = readPlayer(el, 0, a), nb = readPlayer(el, 1, b);
   updatePlayers(S.players.map(p => (p.id === 'p1' ? na : p.id === 'p2' ? nb : p)));
   return true;

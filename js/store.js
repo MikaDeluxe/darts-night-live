@@ -11,6 +11,18 @@ export const DEFAULT_PLAYERS = [
 ];
 export const GUEST_COLORS = ['#FEE440', '#9B5DE5']; // Design-System: guest-gold, guest-violet
 
+// Namen, Farben und Fotos landen direkt im HTML der App. Darum nur unbedenkliche Werte durchlassen,
+// auch aus importierten Backups und aus dem Cloud-Sync.
+const cleanText = (v, max) => String(v ?? '').replace(/[<>"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const cleanColor = (c, fallback) => (/^#[0-9a-f]{3,8}$/i.test(String(c)) ? c : fallback);
+const cleanAvatar = a => (typeof a === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(a) ? a : null);
+export function cleanPlayer(p) {
+  if (!p || typeof p !== 'object' || !/^[\w-]{1,40}$/.test(String(p.id))) return null;
+  const d = DEFAULT_PLAYERS.find(x => x.id === p.id);
+  return { ...p, name: cleanText(p.name, 24) || (d ? d.name : 'Gast'), nick: cleanText(p.nick, 22).toUpperCase() || (d ? d.nick : 'GAST'),
+    color: cleanColor(p.color, d ? d.color : GUEST_COLORS[0]), avatar: cleanAvatar(p.avatar) };
+}
+
 const read = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def; } catch { return def; } };
 const write = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)); }
@@ -21,25 +33,42 @@ const write = (k, v) => {
 export const isFirstRun = () => localStorage.getItem(K.players) === null;
 
 export function getPlayers() {
-  const saved = read(K.players, null);
-  if (!saved) return DEFAULT_PLAYERS.map(p => ({ ...p }));
+  const raw = read(K.players, null);
+  if (!Array.isArray(raw)) return DEFAULT_PLAYERS.map(p => ({ ...p }));
+  const saved = raw.map(cleanPlayer).filter(Boolean);
   // Stammspieler immer vorhanden
   for (const d of [...DEFAULT_PLAYERS].reverse()) if (!saved.find(p => p.id === d.id)) saved.unshift({ ...d });
   return saved;
 }
 export function savePlayers(list) {
-  const old = JSON.stringify(read(K.players, []));
+  // updatedAt zeigt beim Cloud-Abgleich, welcher Stand neuer ist (Standardprofile haben keinen)
+  const same = p => JSON.stringify({ ...p, updatedAt: 0 });
+  const before = Object.fromEntries((read(K.players, []) || []).map(p => [p.id, p]));
+  const changed = [];
+  list = list.map(cleanPlayer).filter(Boolean).map(p => {
+    const b = before[p.id];
+    if (b && same(b) === same(p)) return { ...p, updatedAt: b.updatedAt };
+    const d = DEFAULT_PLAYERS.find(x => x.id === p.id);
+    const isDefault = d && ['name', 'nick', 'color', 'avatar'].every(k => (p[k] ?? null) === (d[k] ?? null));
+    const np = { ...p, updatedAt: isDefault ? undefined : Date.now() }; if (isDefault) delete np.updatedAt;
+    changed.push(np); return np;
+  });
   write(K.players, list);
-  // nur geänderte Spieler hochladen (Avatare sind groß)
-  const before = Object.fromEntries(JSON.parse(old).map(p => [p.id, JSON.stringify(p)]));
-  list.forEach(p => { if (before[p.id] !== JSON.stringify(p)) pushPlayer(p); });
+  changed.forEach(pushPlayer); // nur geänderte Spieler hochladen (Avatare sind groß)
+  return list;
 }
 // Vom Cloud-Abgleich: nur lokal schreiben, nicht wieder hochladen
 export function setPlayersLocal(list) { write(K.players, list); }
 export function setMatchesLocal(list) { write(K.matches, list); }
 
-// Platz für spätere Datenkorrekturen an gespeicherten Matches
-export const fixMatchColors = m => m;
+// Gespeicherte Matches bereinigen (ändert das Objekt direkt, weil der Cloud-Abgleich es mit forEach aufruft)
+export const fixMatchColors = m => {
+  if (!m || typeof m !== 'object') return m;
+  if (typeof m.id === 'string') m.id = m.id.replace(/[^\w-]/g, '');
+  if (Array.isArray(m.players)) m.players = m.players.map(p => cleanPlayer(p) || { id: 'x', name: '?', nick: '?', color: '#AEB6C7' });
+  if (Array.isArray(m.feed)) m.feed.forEach(f => { if (f && typeof f.text === 'string') f.text = f.text.replace(/[<>]/g, ''); if (f && typeof f.tag === 'string') f.tag = f.tag.replace(/[<>"]/g, ''); });
+  return m;
+};
 // Trainings liegen in derselben Sammlung wie Matches (kind: 'training'), damit der Cloud-Sync ohne Änderung mitläuft
 export const readAll = () => read(K.matches, []).map(fixMatchColors);
 export function getMatches() { return readAll().filter(m => m.kind !== 'training'); }
